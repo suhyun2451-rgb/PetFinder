@@ -34,14 +34,20 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 
-export const insertPetReportSchema = createInsertSchema(petReports).omit({
-  id: true,
-  createdAt: true,
+export const insertPetReportSchema = createInsertSchema(petReports).pick({
+  lostDate: true,
+  lostLocation: true,
+  petName: true,
+  petSpecies: true,
+  email: true,
+  phone: true,
 });
 
-export const insertAdvertiserApplicationSchema = createInsertSchema(advertiserApplications).omit({
-  id: true,
-  createdAt: true,
+export const insertAdvertiserApplicationSchema = createInsertSchema(advertiserApplications).pick({
+  companyName: true,
+  representativeName: true,
+  phone: true,
+  email: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
