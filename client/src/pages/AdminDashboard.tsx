@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,45 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import ThemeToggle from "@/components/ThemeToggle";
 import { PawPrint, LogOut, Mail, Phone } from "lucide-react";
-
-//todo: remove mock functionality
-const mockPetReports = [
-  {
-    id: 1,
-    lostDate: "2024-10-15",
-    lostLocation: "서울시 강남구 역삼동",
-    petName: "뽀삐",
-    petSpecies: "골든 리트리버",
-    email: "owner@example.com",
-    phone: "010-1234-5678"
-  },
-  {
-    id: 2,
-    lostDate: "2024-10-14",
-    lostLocation: "서울시 송파구 잠실동",
-    petName: "초코",
-    petSpecies: "말티즈",
-    email: "pet@example.com",
-    phone: "010-2345-6789"
-  }
-];
-
-const mockAdvertisers = [
-  {
-    id: 1,
-    companyName: "펫프렌즈",
-    representativeName: "김철수",
-    phone: "02-1234-5678",
-    email: "contact@petfriends.com"
-  },
-  {
-    id: 2,
-    companyName: "반려생활",
-    representativeName: "이영희",
-    phone: "02-2345-6789",
-    email: "hello@petlife.com"
-  }
-];
+import { useQuery } from "@tanstack/react-query";
+import type { PetReport, AdvertiserApplication } from "@shared/schema";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
@@ -56,6 +19,14 @@ export default function AdminDashboard() {
       setLocation('/admin/login');
     }
   }, [setLocation]);
+
+  const { data: petReports = [], isLoading: isPetReportsLoading } = useQuery<PetReport[]>({
+    queryKey: ['/api/pet-reports'],
+  });
+
+  const { data: advertiserApplications = [], isLoading: isAdvertisersLoading } = useQuery<AdvertiserApplication[]>({
+    queryKey: ['/api/advertiser-applications'],
+  });
 
   const handleLogout = () => {
     localStorage.removeItem('adminLoggedIn');
@@ -93,10 +64,10 @@ export default function AdminDashboard() {
         <Tabs defaultValue="pets" className="space-y-6">
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="pets" data-testid="tab-pet-reports">
-              반려동물 신청 ({mockPetReports.length})
+              반려동물 신청 ({petReports.length})
             </TabsTrigger>
             <TabsTrigger value="advertisers" data-testid="tab-advertisers">
-              광고 신청 ({mockAdvertisers.length})
+              광고 신청 ({advertiserApplications.length})
             </TabsTrigger>
           </TabsList>
 
@@ -109,48 +80,54 @@ export default function AdminDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>실종 날짜</TableHead>
-                        <TableHead>실종 지역</TableHead>
-                        <TableHead>반려동물 정보</TableHead>
-                        <TableHead>연락처</TableHead>
-                        <TableHead>상태</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {mockPetReports.map((report) => (
-                        <TableRow key={report.id} data-testid={`row-pet-report-${report.id}`}>
-                          <TableCell className="font-medium">{report.lostDate}</TableCell>
-                          <TableCell>{report.lostLocation}</TableCell>
-                          <TableCell>
-                            <div>
-                              <div className="font-medium">{report.petName}</div>
-                              <div className="text-sm text-muted-foreground">{report.petSpecies}</div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2 text-sm">
-                                <Mail className="h-3 w-3" />
-                                {report.email}
-                              </div>
-                              <div className="flex items-center gap-2 text-sm">
-                                <Phone className="h-3 w-3" />
-                                {report.phone}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="secondary">접수완료</Badge>
-                          </TableCell>
+                {isPetReportsLoading ? (
+                  <div className="text-center py-8 text-muted-foreground">데이터를 불러오는 중...</div>
+                ) : petReports.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">아직 접수된 신청이 없습니다</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>실종 날짜</TableHead>
+                          <TableHead>실종 지역</TableHead>
+                          <TableHead>반려동물 정보</TableHead>
+                          <TableHead>연락처</TableHead>
+                          <TableHead>상태</TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                      </TableHeader>
+                      <TableBody>
+                        {petReports.map((report) => (
+                          <TableRow key={report.id} data-testid={`row-pet-report-${report.id}`}>
+                            <TableCell className="font-medium">{report.lostDate}</TableCell>
+                            <TableCell>{report.lostLocation}</TableCell>
+                            <TableCell>
+                              <div>
+                                <div className="font-medium">{report.petName}</div>
+                                <div className="text-sm text-muted-foreground">{report.petSpecies}</div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 text-sm">
+                                  <Mail className="h-3 w-3" />
+                                  {report.email}
+                                </div>
+                                <div className="flex items-center gap-2 text-sm">
+                                  <Phone className="h-3 w-3" />
+                                  {report.phone}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="secondary">접수완료</Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -164,41 +141,47 @@ export default function AdminDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>기업명</TableHead>
-                        <TableHead>대표자명</TableHead>
-                        <TableHead>연락처</TableHead>
-                        <TableHead>상태</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {mockAdvertisers.map((advertiser) => (
-                        <TableRow key={advertiser.id} data-testid={`row-advertiser-${advertiser.id}`}>
-                          <TableCell className="font-medium">{advertiser.companyName}</TableCell>
-                          <TableCell>{advertiser.representativeName}</TableCell>
-                          <TableCell>
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2 text-sm">
-                                <Mail className="h-3 w-3" />
-                                {advertiser.email}
-                              </div>
-                              <div className="flex items-center gap-2 text-sm">
-                                <Phone className="h-3 w-3" />
-                                {advertiser.phone}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="secondary">접수완료</Badge>
-                          </TableCell>
+                {isAdvertisersLoading ? (
+                  <div className="text-center py-8 text-muted-foreground">데이터를 불러오는 중...</div>
+                ) : advertiserApplications.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">아직 접수된 신청이 없습니다</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>기업명</TableHead>
+                          <TableHead>대표자명</TableHead>
+                          <TableHead>연락처</TableHead>
+                          <TableHead>상태</TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                      </TableHeader>
+                      <TableBody>
+                        {advertiserApplications.map((advertiser) => (
+                          <TableRow key={advertiser.id} data-testid={`row-advertiser-${advertiser.id}`}>
+                            <TableCell className="font-medium">{advertiser.companyName}</TableCell>
+                            <TableCell>{advertiser.representativeName}</TableCell>
+                            <TableCell>
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 text-sm">
+                                  <Mail className="h-3 w-3" />
+                                  {advertiser.email}
+                                </div>
+                                <div className="flex items-center gap-2 text-sm">
+                                  <Phone className="h-3 w-3" />
+                                  {advertiser.phone}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="secondary">접수완료</Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

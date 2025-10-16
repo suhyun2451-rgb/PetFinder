@@ -23,8 +23,24 @@ export default function Home() {
       <PetReportForm />
       <AdvertiserSection />
 
-      <footer className="bg-muted/30 py-8 px-6 text-center text-muted-foreground">
-        <p>© 2024 반려동물 찾기 서비스. 소중한 가족을 함께 찾아요.</p>
+      <footer className="bg-muted/30 py-8 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <h3 className="font-semibold mb-2">사업자 정보</h3>
+              <div className="text-sm text-muted-foreground space-y-1">
+                <p>사업자명: 로케팻</p>
+                <p>개인정보책임자: 박수현</p>
+                <p>주소: 성북구 정릉로 77 국민대학교 경영관</p>
+              </div>
+            </div>
+            <div className="text-center md:text-right">
+              <p className="text-sm text-muted-foreground">
+                © 2024 로케팻. 소중한 가족을 함께 찾아요.
+              </p>
+            </div>
+          </div>
+        </div>
       </footer>
     </div>
   );

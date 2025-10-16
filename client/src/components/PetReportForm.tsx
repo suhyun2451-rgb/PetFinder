@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function PetReportForm() {
   const { toast } = useToast();
@@ -17,21 +19,40 @@ export default function PetReportForm() {
     phone: ''
   });
 
+  const mutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      return await apiRequest('/api/pet-reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "신청이 접수되었습니다",
+        description: "빠른 시일 내에 연락드리겠습니다.",
+      });
+      setFormData({
+        lostDate: '',
+        lostLocation: '',
+        petName: '',
+        petSpecies: '',
+        email: '',
+        phone: ''
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "신청 접수 실패",
+        description: error.message || "다시 시도해주세요.",
+        variant: "destructive",
+      });
+    }
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Pet report submitted:', formData);
-    toast({
-      title: "신청이 접수되었습니다",
-      description: "빠른 시일 내에 연락드리겠습니다.",
-    });
-    setFormData({
-      lostDate: '',
-      lostLocation: '',
-      petName: '',
-      petSpecies: '',
-      email: '',
-      phone: ''
-    });
+    mutation.mutate(formData);
   };
 
   return (
@@ -138,8 +159,9 @@ export default function PetReportForm() {
                 type="submit" 
                 className="w-full h-12 text-lg"
                 data-testid="button-submit-pet-report"
+                disabled={mutation.isPending}
               >
-                신청하기
+                {mutation.isPending ? "전송 중..." : "신청하기"}
               </Button>
             </form>
           </CardContent>

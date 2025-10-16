@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { ShieldCheck } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
@@ -15,23 +17,34 @@ export default function AdminLogin() {
     password: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (formData.username === 'admin' && formData.password === '123456') {
+  const mutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      return await apiRequest('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
       localStorage.setItem('adminLoggedIn', 'true');
       setLocation('/admin/dashboard');
       toast({
         title: "로그인 성공",
         description: "관리자 페이지에 오신 것을 환영합니다.",
       });
-    } else {
+    },
+    onError: () => {
       toast({
         title: "로그인 실패",
         description: "아이디 또는 비밀번호가 올바르지 않습니다.",
         variant: "destructive",
       });
     }
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    mutation.mutate(formData);
   };
 
   return (
@@ -80,8 +93,9 @@ export default function AdminLogin() {
               type="submit" 
               className="w-full h-12 text-lg"
               data-testid="button-admin-login"
+              disabled={mutation.isPending}
             >
-              로그인
+              {mutation.isPending ? "로그인 중..." : "로그인"}
             </Button>
           </form>
         </CardContent>

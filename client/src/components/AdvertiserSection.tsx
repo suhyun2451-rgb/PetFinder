@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Megaphone } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function AdvertiserSection() {
   const { toast } = useToast();
@@ -15,19 +17,38 @@ export default function AdvertiserSection() {
     email: ''
   });
 
+  const mutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      return await apiRequest('/api/advertiser-applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "광고 신청이 접수되었습니다",
+        description: "담당자가 검토 후 연락드리겠습니다.",
+      });
+      setFormData({
+        companyName: '',
+        representativeName: '',
+        phone: '',
+        email: ''
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "광고 신청 실패",
+        description: error.message || "다시 시도해주세요.",
+        variant: "destructive",
+      });
+    }
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Advertiser application submitted:', formData);
-    toast({
-      title: "광고 신청이 접수되었습니다",
-      description: "담당자가 검토 후 연락드리겠습니다.",
-    });
-    setFormData({
-      companyName: '',
-      representativeName: '',
-      phone: '',
-      email: ''
-    });
+    mutation.mutate(formData);
   };
 
   return (
@@ -42,7 +63,7 @@ export default function AdvertiserSection() {
               <h2 className="text-3xl md:text-4xl font-bold">광고주 모집</h2>
             </div>
             <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-              반려동물을 사랑하는 분들과 함께하는 따뜻한 광고 공간입니다.
+              <strong className="text-foreground">반려동물 찾기 GPS가 탑재된 디바이스에 광고를 넣어서</strong> 반려동물 찾기 서비스를 시작합니다.
               반려동물 관련 제품이나 서비스를 소개하고 싶으신가요?
             </p>
             <div className="space-y-3 text-muted-foreground">
@@ -130,8 +151,9 @@ export default function AdvertiserSection() {
                   type="submit" 
                   className="w-full h-12 text-lg"
                   data-testid="button-submit-advertiser"
+                  disabled={mutation.isPending}
                 >
-                  광고 신청하기
+                  {mutation.isPending ? "전송 중..." : "광고 신청하기"}
                 </Button>
               </form>
             </CardContent>
